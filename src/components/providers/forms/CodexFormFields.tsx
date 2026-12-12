@@ -444,6 +444,14 @@ type CatalogTier = (typeof CATALOG_TIERS)[number];
 const TIER_DEFAULT = "__default__";
 // 自动审批模型下拉的「不写覆盖、用 Codex 的默认」（Radix Select 不收空值）。
 const AUTO_REVIEW_DEFAULT = "__codex_default__";
+
+// Codex lists Persistent alongside efforts, but it is not a reasoning depth.
+function withPersistentMode(levels: string[] | undefined, enabled: boolean) {
+  const next = levels?.filter((level) => level !== "persistent") ?? [];
+  if (enabled) next.push("persistent");
+  return next.length ? next : undefined;
+}
+
 // Codex 不写覆盖时用的审批模型（codex-rs `DEFAULT_APPROVAL_REVIEW_PREFERRED_MODEL`）。
 const CODEX_AUTO_REVIEW_MODEL = "codex-auto-review";
 
@@ -1788,7 +1796,10 @@ export function CodexFormFields({
                     defaultLevel={row.defaultReasoningLevel}
                     onLevelsChange={(levels) =>
                       handleUpdateCatalogRow(index, {
-                        reasoningLevels: levels,
+                        reasoningLevels: withPersistentMode(
+                          levels,
+                          row.reasoningLevels?.includes("persistent") ?? false,
+                        ),
                       })
                     }
                     onDefaultLevelChange={(level) =>
@@ -1818,6 +1829,8 @@ export function CodexFormFields({
                           renderCatalogTierSelect(row, index, tier),
                         )}
                         {renderCatalogToolModeSelect(row, index)}
+                        {!isXaiOauthPreset &&
+                          renderPersistentSwitch(row, index)}
                       </div>
                     )}
                   <GptContextWindowHint
@@ -2012,6 +2025,35 @@ export function CodexFormFields({
             </SelectItem>
           </SelectContent>
         </Select>
+      </div>
+    );
+  };
+
+  const renderPersistentSwitch = (row: CodexCatalogRow, index: number) => {
+    const label = t("codexConfig.catalogPersistentLabel", {
+      defaultValue: "Persistent",
+    });
+    return (
+      <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-0.5">
+          <span>{label}</span>
+          <HelpTip title={label}>
+            {t("codexConfig.catalogPersistentHint", {
+              defaultValue:
+                "让 Codex 显示此模型的持续模式（∞），不改变默认思考等级。仅在客户端和上游都支持时开启。更改后请重启 Codex。",
+            })}
+          </HelpTip>
+        </div>
+        <Switch
+          size="sm"
+          aria-label={label}
+          checked={row.reasoningLevels?.includes("persistent") ?? false}
+          onCheckedChange={(enabled) =>
+            handleUpdateCatalogRow(index, {
+              reasoningLevels: withPersistentMode(row.reasoningLevels, enabled),
+            })
+          }
+        />
       </div>
     );
   };
