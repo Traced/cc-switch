@@ -1,0 +1,91 @@
+name: Catalog desktop builds
+on:
+  push:
+    branches: [codex/desktop-release]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'Traced/cc-switch'
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macOS-Apple-Silicon
+            target: aarch64-apple-darwin
+          - os: macos-15
+            platform: macOS-Intel
+            target: x86_64-apple-darwin
+          - os: windows-2022
+            platform: Windows-x64
+            target: x86_64-pc-windows-msvc
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "32"
+      CARGO_INCREMENTAL: "0"
+      PLATFORM: ${{ matrix.platform }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        shell: bash
+        run: |
+          set -eu
+          npm install -g pnpm@10.12.3
+          pnpm install --frozen-lockfile
+          rustup target add "$TARGET"
+          rustc -Vv
+          mkdir release-assets
+          echo '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/catalog-bundle.json
+      - name: Build macOS app and verify ad hoc signature
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -eu
+          pnpm tauri build --target "$TARGET" --bundles app --config src-tauri/catalog-bundle.json
+          app="src-tauri/target/$TARGET/release/bundle/macos/CC Switch.app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --strict --deep "$app"
+          arch=x86_64
+          if [ "$TARGET" = "aarch64-apple-darwin" ]; then arch=arm64; fi
+          lipo "$app/Contents/MacOS/cc-switch" -verify_arch "$arch"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/CC-Switch-4.0.53-Catalog-$PLATFORM.zip"
+      - name: Build Windows app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pnpm tauri build --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = 'src-tauri/target/release/cc-switch.exe'
+          if (!(Test-Path $exe)) { throw 'Missing executable' }
+          Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-4.0.53-Catalog-$env:PLATFORM.zip"
+      - name: Verify archives
+        shell: bash
+        run: |
+          set -eu
+          for asset in release-assets/*.zip; do
+            if [ "$RUNNER_OS" = macOS ]; then
+              unzip -tq "$asset"
+              shasum -a 256 "$asset"
+            else
+              python -m zipfile -t "$asset"
+              sha256sum "$asset"
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CC-Switch-${{ matrix.platform }}
+          path: release-assets/*.zip
+          if-no-files-found: error
+          retention-days: 7
