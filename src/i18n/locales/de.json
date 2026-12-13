@@ -2075,6 +2075,8 @@
     "modelMetadataSourcePreset": "Preset",
     "modelMetadataSourceBoth": "Preset und {{source}}",
     "modelPicker": {
+      "syncCodex": "Codex-Katalog abgleichen",
+      "syncCodexHint": "Beim Anwenden werden u. a. Denkstufen, Kontextfenster und Geschwindigkeitsstufen der markierten Modelle aktualisiert. Anzeigenamen und Werkzeugmodi bleiben erhalten.",
       "title": "Modelle auswählen",
       "lead": "Markierte Modelle werden zur Liste hinzugefügt; wird die Markierung entfernt, verschwindet das Modell aus der Liste.",
       "refresh": "Erneut abrufen",

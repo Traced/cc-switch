@@ -1,3 +1,4 @@
+import type { CodexCatalogModel } from "@/types";
 import { invoke } from "@tauri-apps/api/core";
 import type { TFunction } from "i18next";
 import { toast } from "@/lib/toast";
@@ -18,6 +19,17 @@ const TENCENT_TOKEN_PLAN_MODELS_URL =
   "https://tokenhub.tencentmaas.com/plan/v3/models";
 
 export interface FetchedModel {
+  codex?: Pick<
+    CodexCatalogModel,
+    | "contextWindow"
+    | "inputModalities"
+    | "fast"
+    | "lite"
+    | "defaultReasoningLevel"
+    | "reasoningLevels"
+    | "supportsParallelToolCalls"
+    | "nativeCatalog"
+  >;
   id: string;
   ownedBy: string | null;
   billing?: { auto_discount?: number };

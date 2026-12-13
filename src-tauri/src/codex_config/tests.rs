@@ -4744,3 +4744,47 @@ wire_api = "responses"
     assert_eq!(table.len(), 1);
     assert_eq!(table["supports_websockets"].as_bool(), Some(false));
 }
+
+#[test]
+fn synchronized_catalog_round_trips_native_capabilities_without_an_official_cache() {
+    with_official_models(vec![], || {
+        let profile = CodexCatalogToolProfile::NativeResponses;
+        let models = json!([{
+            "model":"example", "displayName":"My model", "contextWindow":272000,
+            "reasoningLevels":["medium","ultra"], "defaultReasoningLevel":"medium",
+            "inputModalities":["text","image","audio"],"lite":true,"fast":true,
+            "nativeCatalog":{
+                "max_context_window":872000,
+                "service_tiers":[{"id":"priority","name":"Fast","description":"Fast generation"}],
+                "additional_speed_tiers":["fast","ultrafast"]
+            }
+        }]);
+        let entries = catalog_for(models.clone(), "", profile);
+        let entry = &entries[0];
+        assert_eq!(entry["default_reasoning_level"], "medium");
+        assert_eq!(entry["supported_reasoning_levels"][1]["effort"], "ultra");
+        assert_eq!(entry["context_window"], 272000);
+        assert_eq!(entry["max_context_window"], 872000);
+        assert_eq!(entry["use_responses_lite"], true);
+        assert_eq!(entry["additional_speed_tiers"], json!(["fast", "ultrafast"]));
+        assert_eq!(entry["service_tiers"][0]["id"], "priority");
+        assert_eq!(entry["input_modalities"], json!(["text", "image", "audio"]));
+        let recovered =
+            build_simplified_catalog_from_texts("", &json!({"models":entries}).to_string())
+                .unwrap();
+        let restored = catalog_for(recovered["models"].clone(), "", profile);
+        for field in [
+            "max_context_window", "context_window", "default_reasoning_level",
+            "supported_reasoning_levels", "service_tiers", "additional_speed_tiers",
+            "use_responses_lite", "input_modalities",
+        ] {
+            assert_eq!(entry[field], restored[0][field], "{field}");
+        }
+        let mut disabled = models;
+        disabled[0]["fast"] = json!(false);
+        disabled[0]["lite"] = json!(false);
+        let off = catalog_for(disabled, "", profile);
+        assert_eq!(off[0]["service_tiers"], json!([]));
+        assert_eq!(off[0]["use_responses_lite"], false);
+    });
+}
