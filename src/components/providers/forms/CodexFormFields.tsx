@@ -92,6 +92,7 @@ import {
 import { CustomUserAgentField } from "./CustomUserAgentField";
 import {
   FetchedModelPicker,
+  type CodexCatalogSource,
   type FetchedModelSelection,
 } from "./FetchedModelPicker";
 import { LocalProxyRequestOverridesField } from "./LocalProxyRequestOverridesField";
@@ -230,6 +231,7 @@ interface CodexFormFieldsProps {
   onPromptCacheRoutingChange: (value: PromptCacheRoutingMode) => void;
 
   // Model Catalog
+  catalogSource?: CodexCatalogSource;
   catalogModels?: CodexCatalogModel[];
   onCatalogModelsChange?: (models: CodexCatalogModel[]) => void;
   // Auto Review (approval reviewer) model: `modelCatalog.autoReviewModel`, one of
@@ -526,6 +528,7 @@ export function CodexFormFields({
   onCodexChatReasoningChange,
   promptCacheRouting,
   onPromptCacheRoutingChange,
+  catalogSource,
   catalogModels = [],
   autoReviewModel = "",
   onAutoReviewModelChange,
@@ -1334,6 +1337,7 @@ export function CodexFormFields({
       <FetchedModelPicker
         models={fetchedModels}
         configuredModelIds={catalogRows.map((row) => row.model)}
+        catalogSource={catalogSource}
         onApply={handleApplyFetchedCatalogRows}
         onFetch={handleFetchModels}
         onFetchCatalog={

@@ -3052,6 +3052,10 @@ function ProviderFormFull({
                 onCodexChatReasoningChange={setCodexChatReasoning}
                 promptCacheRouting={promptCacheRouting}
                 onPromptCacheRoutingChange={setPromptCacheRouting}
+                catalogSource={{
+                  config: codexConfig,
+                  onChange: setCodexConfig,
+                }}
                 catalogModels={codexCatalogModels}
                 onCatalogModelsChange={setCodexCatalogModels}
                 autoReviewModel={codexAutoReviewModel}

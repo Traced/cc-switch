@@ -9,6 +9,10 @@ import { parseHeaderOverrideJson } from "@/lib/requestOverrides";
 const GENESIS_ORIGIN = "https://token.moi.matrixorigin.cn";
 const GENESIS_CHAT_MODELS_URL = `${GENESIS_ORIGIN}/v1/models?type=chat`;
 
+// Local TOML edit only. Do not include the draft in model-fetch requests or query caches.
+export const previewCodexCatalogSwitch = (config: string) =>
+  invoke<string | null>("preview_codex_catalog_switch", { config });
+
 // 腾讯云 Token Plan 个人版已下线 api.lkeap.cloud.tencent.com/plan/v3/models
 // （返回 410001），迁移至 tokenhub.tencentmaas.com/plan/v3/models；
 // tokenhub.tencentmaas.com/plan/anthropic 同样未提供 /v1/models（404），
