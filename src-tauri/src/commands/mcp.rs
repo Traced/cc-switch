@@ -40,6 +40,14 @@ pub fn cancel_mcp_connectivity_checks(batch_id: String) {
 
 use crate::app_config::McpServer;
 
+#[tauri::command]
+pub async fn enable_ai_lab_tools(state: State<'_, AppState>, mode: String) -> Result<bool, String> {
+    run_db_task(&state, move |state| {
+        crate::ai_lab::setup::enable(state, &mode)
+    })
+    .await
+}
+
 /// 获取所有 MCP 服务器（统一结构）
 #[tauri::command]
 pub async fn get_mcp_servers(

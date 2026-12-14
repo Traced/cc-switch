@@ -858,6 +858,7 @@ impl CodexConfigPatch {
             );
         }
 
+        crate::ai_lab::setup::project(doc);
         check_effective_route(doc, selector)
     }
 

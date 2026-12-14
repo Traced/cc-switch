@@ -57,10 +57,13 @@ jobs:
           app="src-tauri/target/$TARGET/release/bundle/macos/CC Switch.app"
           codesign --force --deep --sign - "$app"
           codesign --verify --strict --deep "$app"
+          if [ "$TARGET" = "aarch64-apple-darwin" ]; then
+            python3 scripts/check-ai-lab.py "$app/Contents/MacOS/cc-switch"
+          fi
           arch=x86_64
           if [ "$TARGET" = "aarch64-apple-darwin" ]; then arch=arm64; fi
           lipo "$app/Contents/MacOS/cc-switch" -verify_arch "$arch"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/CC-Switch-4.0.53-Catalog-$PLATFORM.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/CC-Switch-4.0.53.3-AI-Lab-$PLATFORM.zip"
       - name: Build Windows app
         if: runner.os == 'Windows'
         shell: pwsh
@@ -69,7 +72,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = 'src-tauri/target/release/cc-switch.exe'
           if (!(Test-Path $exe)) { throw 'Missing executable' }
-          Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-4.0.53-Catalog-$env:PLATFORM.zip"
+          python scripts/check-ai-lab.py $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-4.0.53.3-AI-Lab-$env:PLATFORM.zip"
       - name: Verify archives
         shell: bash
         run: |

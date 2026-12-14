@@ -3038,6 +3038,19 @@
       "saveFailed": "Speichern fehlgeschlagen"
     },
     "presets": {
+      "linear": {
+        "name": "Linear",
+        "description": "Connect to the official Linear MCP server. Sign in separately in Codex."
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "Connect to the official Notion MCP server. Sign in separately in Codex."
+      },
+      "title": "MCP-Typ auswählen",
+      "enable": "Aktivieren",
+      "enabled": "Aktiviert",
+      "installed": "Installiert",
+      "docs": "Doku",
       "fetch": {
         "description": "Universelles HTTP-Anfragewerkzeug, unterstützt GET/POST und weitere HTTP-Methoden, geeignet für schnelle API-Anfragen und das Abrufen von Webdaten"
       },
@@ -4538,6 +4551,18 @@
     }
   },
   "mcpPage": {
+    "aiLab": {
+      "summary": "Use the current AI Lab business key for native Codex web search and image generation. Each search or image uses a separate gateway request. Keep CC Switch in its installed location.",
+      "mode": "Web search · global Codex setting",
+      "keep": "Keep current mode",
+      "live": "Live web",
+      "cached": "Cached only",
+      "disabled": "Off",
+      "apps": "Use Add → Notion or Linear for cloud apps. Sign in to each service in Codex. Your AI Lab key stays on the gateway route.",
+      "apply": "Enable tools",
+      "success": "Tools configured. Restart Codex and start a new chat.",
+      "existing": "Kept the existing image tool. Restart Codex to load search."
+    },
     "discovery": {
       "available": "Nicht verwaltete lokale MCP-Server: {{count}}.",
       "review": "Prüfen und importieren",
@@ -4631,6 +4656,8 @@
       "workbuddyNote": " (Internationale Edition: ~/.workbuddy-ai/mcp.json)"
     },
     "templateLabels": {
+      "notion": "Notion",
+      "linear": "Linear",
       "sequential-thinking": "Sequenzielles Denken"
     },
     "drawer": {

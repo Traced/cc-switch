@@ -20,6 +20,11 @@ export interface McpConnectivityResult {
 }
 
 export const mcpApi = {
+  enableAiLabTools(
+    mode: "keep" | "cached" | "live" | "disabled",
+  ): Promise<boolean> {
+    return invoke("enable_ai_lab_tools", { mode });
+  },
   async scanUnmanaged(): Promise<McpDiscoveryResult> {
     return await invoke("scan_unmanaged_mcp_servers");
   },
