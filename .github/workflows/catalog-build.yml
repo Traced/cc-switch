@@ -14,6 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: ubuntu-24.04
+            platform: Linux-amd64
+            target: x86_64-unknown-linux-gnu
           - os: macos-15
             platform: macOS-Apple-Silicon
             target: aarch64-apple-darwin
@@ -38,6 +41,13 @@ jobs:
         with:
           node-version: "22"
           package-manager-cache: false
+      - name: Install Ubuntu build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev \
+            librsvg2-dev libayatana-appindicator3-dev libsoup-3.0-dev patchelf
       - name: Install pinned dependencies
         shell: bash
         run: |
@@ -48,6 +58,29 @@ jobs:
           rustc -Vv
           mkdir release-assets
           echo '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/catalog-bundle.json
+      - name: Package and test Ubuntu amd64
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm tauri build --bundles deb --config src-tauri/catalog-bundle.json
+          debs=(src-tauri/target/release/bundle/deb/*.deb)
+          test "${#debs[@]}" -eq 1
+          root=$(mktemp -d)
+          dpkg-deb --raw-extract "${debs[0]}" "$root"
+          # Keep the upstream app version. Distinguish the AI Lab revision in dpkg.
+          grep -qx 'Version: 4.0.53' "$root/DEBIAN/control"
+          sed -i 's/^Version: 4\.0\.53$/Version: 4.0.53.3/' "$root/DEBIAN/control"
+          out="release-assets/CC-Switch-4.0.53.3-AI-Lab-$PLATFORM.deb"
+          dpkg-deb --root-owner-group -Zxz -z3 --build "$root" "$out"
+          test "$(dpkg-deb -f "$out" Package)" = cc-switch
+          test "$(dpkg-deb -f "$out" Version)" = 4.0.53.3
+          test "$(dpkg-deb -f "$out" Architecture)" = amd64
+          verify=$(mktemp -d)
+          dpkg-deb -x "$out" "$verify"
+          test -f "$verify/usr/share/applications/cc-switch.desktop"
+          python3 scripts/check-ai-lab.py "$verify/usr/bin/cc-switch"
+          sha256sum "$verify/usr/bin/cc-switch" "$out"
       - name: Build macOS app and verify ad hoc signature
         if: runner.os == 'macOS'
         shell: bash
@@ -76,6 +109,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-4.0.53.3-AI-Lab-$env:PLATFORM.zip"
       - name: Verify archives
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           set -eu
@@ -91,6 +125,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: CC-Switch-${{ matrix.platform }}
-          path: release-assets/*.zip
+          path: release-assets/*
           if-no-files-found: error
           retention-days: 7
