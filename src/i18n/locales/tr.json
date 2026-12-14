@@ -3159,6 +3159,14 @@
       "deleteMessage": "MCP sunucusu \"{{id}}\"yi silmek istediğinizden emin misiniz? Bu eylem geri alınamaz."
     },
     "presets": {
+      "linear": {
+        "name": "Linear",
+        "description": "Connect to the official Linear MCP server. Sign in separately in Codex."
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "Connect to the official Notion MCP server. Sign in separately in Codex."
+      },
       "title": "MCP Türünü Seçin",
       "enable": "Etkinleştir",
       "enabled": "Etkin",
@@ -4891,6 +4899,18 @@
     }
   },
   "mcpPage": {
+    "aiLab": {
+      "summary": "Use the current AI Lab business key for native Codex web search and image generation. Each search or image uses a separate gateway request. Keep CC Switch in its installed location.",
+      "mode": "Web search · global Codex setting",
+      "keep": "Keep current mode",
+      "live": "Live web",
+      "cached": "Cached only",
+      "disabled": "Off",
+      "apps": "Use Add → Notion or Linear for cloud apps. Sign in to each service in Codex. Your AI Lab key stays on the gateway route.",
+      "apply": "Enable tools",
+      "success": "Tools configured. Restart Codex and start a new chat.",
+      "existing": "Kept the existing image tool. Restart Codex to load search."
+    },
     "discovery": {
       "available": "Yönetilmeyen yerel MCP sunucusu sayısı: {{count}}.",
       "review": "İnceleyin ve içe aktarın",
@@ -4984,6 +5004,8 @@
       "workbuddyNote": " (Global sürüm: ~/.workbuddy-ai/mcp.json)"
     },
     "templateLabels": {
+      "notion": "Notion",
+      "linear": "Linear",
       "sequential-thinking": "Sıralı düşünme"
     },
     "drawer": {

@@ -3246,6 +3246,14 @@
       "deleteMessage": "MCP 서버 \"{{id}}\"을(를) 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
     },
     "presets": {
+      "linear": {
+        "name": "Linear",
+        "description": "Connect to the official Linear MCP server. Sign in separately in Codex."
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "Connect to the official Notion MCP server. Sign in separately in Codex."
+      },
       "title": "MCP 유형 선택",
       "enable": "활성화",
       "enabled": "활성화됨",
@@ -4978,6 +4986,18 @@
     }
   },
   "mcpPage": {
+    "aiLab": {
+      "summary": "Use the current AI Lab business key for native Codex web search and image generation. Each search or image uses a separate gateway request. Keep CC Switch in its installed location.",
+      "mode": "Web search · global Codex setting",
+      "keep": "Keep current mode",
+      "live": "Live web",
+      "cached": "Cached only",
+      "disabled": "Off",
+      "apps": "Use Add → Notion or Linear for cloud apps. Sign in to each service in Codex. Your AI Lab key stays on the gateway route.",
+      "apply": "Enable tools",
+      "success": "Tools configured. Restart Codex and start a new chat.",
+      "existing": "Kept the existing image tool. Restart Codex to load search."
+    },
     "discovery": {
       "available": "관리되지 않는 로컬 MCP 서버: {{count}}개.",
       "review": "검토 후 가져오기",
@@ -5071,6 +5091,8 @@
       "workbuddyNote": " (글로벌판: ~/.workbuddy-ai/mcp.json)"
     },
     "templateLabels": {
+      "notion": "Notion",
+      "linear": "Linear",
       "sequential-thinking": "순차적 사고"
     },
     "drawer": {

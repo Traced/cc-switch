@@ -1,4 +1,6 @@
 mod agy_config;
+mod ai_lab;
+pub use ai_lab::serve as serve_ai_lab;
 #[cfg(all(test, unix))]
 mod agy_smoke_tests;
 mod app_config;
@@ -1720,6 +1722,7 @@ pub fn run() {
             // New MCP via config.json (SSOT)
             // Unified MCP management
             commands::get_mcp_servers,
+            commands::enable_ai_lab_tools,
             commands::scan_unmanaged_mcp_servers,
             commands::get_unreadable_mcp_servers,
             commands::start_mcp_connectivity_checks,

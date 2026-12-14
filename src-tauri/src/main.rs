@@ -2,6 +2,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--ai-lab-tools")) {
+        if cc_switch_lib::serve_ai_lab().is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
     #[cfg(target_os = "linux")]
     {
         // AppImage 的 GTK 启动钩子 (linuxdeploy-plugin-gtk.sh) 会无条件

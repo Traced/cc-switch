@@ -3246,6 +3246,14 @@
       "deleteMessage": "确定要删除 MCP 服务器 \"{{id}}\" 吗？此操作无法撤销。"
     },
     "presets": {
+      "linear": {
+        "name": "Linear",
+        "description": "通过 Linear 官方 MCP 接入，在 Codex 中单独授权。"
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "通过 Notion 官方 MCP 接入，在 Codex 中单独授权。"
+      },
       "title": "选择 MCP 类型",
       "enable": "启用",
       "enabled": "已启用",
@@ -4978,6 +4986,18 @@
     }
   },
   "mcpPage": {
+    "aiLab": {
+      "summary": "通过 AI Lab 直连供应商的业务 Key 启用原生搜索和生图。每次搜索或生图单独计量。请把 CC Switch 放在固定位置。",
+      "mode": "联网搜索 · Codex 全局设置",
+      "keep": "保留当前偏好",
+      "live": "实时联网",
+      "cached": "仅缓存",
+      "disabled": "关闭搜索",
+      "apps": "云端应用可在「添加」里选 Notion 或 Linear，再到 Codex 授权。业务 Key 只发给 AI Lab。",
+      "apply": "启用工具",
+      "success": "已配置搜索和生图，请重启 Codex 后新建会话。",
+      "existing": "已保留原生图工具，重启 Codex 后即可加载搜索。"
+    },
     "discovery": {
       "available": "本机有 {{count}} 个 MCP 尚未纳入 CC Switch 管理。",
       "review": "查看并导入",
@@ -5071,6 +5091,8 @@
       "workbuddyNote": "（国际版为 ~/.workbuddy-ai/mcp.json）"
     },
     "templateLabels": {
+      "notion": "Notion",
+      "linear": "Linear",
       "sequential-thinking": "顺序思考"
     },
     "drawer": {

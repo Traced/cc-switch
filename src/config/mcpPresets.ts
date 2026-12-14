@@ -30,6 +30,20 @@ const createNpxCommand = (
 // - description 字段使用国际化 key，在使用时通过 t() 函数获取翻译
 export const mcpPresets: McpPreset[] = [
   {
+    id: "notion",
+    name: "Notion",
+    tags: ["http", "workspace"],
+    server: { type: "http", url: "https://mcp.notion.com/mcp" },
+    docs: "https://developers.notion.com/guides/mcp/get-started-with-mcp",
+  },
+  {
+    id: "linear",
+    name: "Linear",
+    tags: ["http", "issues"],
+    server: { type: "http", url: "https://mcp.linear.app/mcp" },
+    docs: "https://linear.app/docs/mcp",
+  },
+  {
     id: "fetch",
     name: "mcp-server-fetch",
     tags: ["stdio", "http", "web"],

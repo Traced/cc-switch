@@ -173,6 +173,10 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
   const [drawer, setDrawer] = useState<
     { mode: "add" } | { mode: "edit"; id: string } | null
   >(null);
+  const [aiLabOpen, setAiLabOpen] = useState(false);
+  const [searchMode, setSearchMode] = useState<
+    "keep" | "live" | "cached" | "disabled"
+  >("keep");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [importReport, setImportReport] = useState<ImportReport | null>(null);
   const [discoveryImportOpen, setDiscoveryImportOpen] = useState(false);
@@ -221,7 +225,7 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
     importMutation.isPending ||
     resyncMutation.isPending;
   const dialogOpen =
-    drawer !== null || deleteId !== null || importReport !== null;
+    aiLabOpen || drawer !== null || deleteId !== null || importReport !== null;
   const interactionBlocked = writePending || mutationPending || dialogOpen;
   // 外观上的禁用晚 300ms 才出现：点一个格子写得很快时不让整页按钮闪一下变灰。
   // 写入本身仍由写锁（writeLockRef / interactionBlocked）拦着。
@@ -604,6 +608,26 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
     }
   };
 
+  const enableAiLab = async () => {
+    if (!beginWrite(true)) return;
+    try {
+      const existing = await mcpApi.enableAiLabTools(searchMode);
+      setAiLabOpen(false);
+      toast.success(
+        t(existing ? "mcpPage.aiLab.existing" : "mcpPage.aiLab.success"),
+        { closeButton: true },
+      );
+    } catch (error) {
+      toast.error(t("common.error"), {
+        description: extractErrorMessage(error),
+      });
+    } finally {
+      endWrite();
+      void refetch();
+      void discovery.refetch();
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleteId || !beginWrite(true)) return;
     const id = deleteId;
@@ -664,6 +688,20 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
         }
         actions={
           <>
+            {appIds.includes("codex") && (
+              <Button
+                type="button"
+                variant="quiet"
+                size="regular"
+                disabled={controlsDisabled || isLoading || isError}
+                onClick={() => {
+                  setSearchMode("keep");
+                  setAiLabOpen(true);
+                }}
+              >
+                AI Lab
+              </Button>
+            )}
             <Button
               type="button"
               variant="quiet"
@@ -1239,6 +1277,61 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
         />
       )}
 
+      <V7Dialog
+        open={aiLabOpen}
+        onOpenChange={(open) => {
+          if (!writePending) setAiLabOpen(open);
+        }}
+        describedBy="ai-lab-summary"
+      >
+        <div className="flex flex-col gap-2">
+          <DialogTitle className="text-section">AI Lab · Codex</DialogTitle>
+          <p id="ai-lab-summary" className="m-0 text-body text-fg-2">
+            {t("mcpPage.aiLab.summary")}
+          </p>
+        </div>
+        <fieldset disabled={writePending} className="space-y-2">
+          <legend className="text-body font-semibold">
+            {t("mcpPage.aiLab.mode")}
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["keep", "live", "cached", "disabled"] as const).map((mode) => (
+              <label
+                key={mode}
+                className="flex items-center gap-2 rounded-panel bg-subtle px-3 py-2 text-body"
+              >
+                <input
+                  name="ai-lab-search"
+                  type="radio"
+                  value={mode}
+                  checked={mode === searchMode}
+                  onChange={() => setSearchMode(mode)}
+                />
+                {t("mcpPage.aiLab." + mode)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p className="m-0 text-caption text-fg-2">{t("mcpPage.aiLab.apps")}</p>
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="quiet"
+            disabled={writePending}
+            onClick={() => setAiLabOpen(false)}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            type="button"
+            variant="solid"
+            disabled={writePending}
+            onClick={() => void enableAiLab()}
+          >
+            {t("mcpPage.aiLab.apply")}
+          </Button>
+        </div>
+      </V7Dialog>
       <V7ConfirmDialog
         open={deleteId !== null}
         title={t("mcpPage.deleteTitle", {

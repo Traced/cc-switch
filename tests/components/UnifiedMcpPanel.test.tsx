@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { http, HttpResponse } from "msw";
 import UnifiedMcpPanel from "@/components/mcp/UnifiedMcpPanel";
+import { mcpApi } from "@/lib/api/mcp";
 import { settingsApi } from "@/lib/api";
 import type { McpApps, McpServer, McpServerSpec } from "@/types";
 import { server } from "../msw/server";
@@ -189,6 +190,28 @@ describe("UnifiedMcpPanel", () => {
     mocks.refetch.mockReset().mockResolvedValue({ data: mocks.serversMap });
     mocks.toastError.mockReset();
     mocks.toastSuccess.mockReset();
+  });
+
+  it("activates AI Lab only after an explicit Codex search choice", async () => {
+    const enable = vi.spyOn(mcpApi, "enableAiLabTools").mockResolvedValue(true);
+    try {
+      renderPanel();
+      await userEvent.click(screen.getByRole("button", { name: "AI Lab" }));
+      expect(
+        screen.getByRole("radio", { name: "mcpPage.aiLab.keep" }),
+      ).toBeChecked();
+      expect(enable).not.toHaveBeenCalled();
+      await userEvent.click(
+        screen.getByRole("radio", { name: "mcpPage.aiLab.live" }),
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "mcpPage.aiLab.apply" }),
+      );
+      expect(enable).toHaveBeenCalledWith("live");
+      await waitFor(() => expect(mocks.refetch).toHaveBeenCalledTimes(1));
+    } finally {
+      enable.mockRestore();
+    }
   });
 
   it("searches the allow-listed fields but never env or header values", async () => {

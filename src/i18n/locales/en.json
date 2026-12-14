@@ -3246,6 +3246,14 @@
       "deleteMessage": "Are you sure you want to delete MCP server \"{{id}}\"? This action cannot be undone."
     },
     "presets": {
+      "linear": {
+        "name": "Linear",
+        "description": "Connect to the official Linear MCP server. Sign in separately in Codex."
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "Connect to the official Notion MCP server. Sign in separately in Codex."
+      },
       "title": "Select MCP Type",
       "enable": "Enable",
       "enabled": "Enabled",
@@ -4978,6 +4986,18 @@
     }
   },
   "mcpPage": {
+    "aiLab": {
+      "summary": "Use the current AI Lab business key for native Codex web search and image generation. Each search or image uses a separate gateway request. Keep CC Switch in its installed location.",
+      "mode": "Web search · global Codex setting",
+      "keep": "Keep current mode",
+      "live": "Live web",
+      "cached": "Cached only",
+      "disabled": "Off",
+      "apps": "Use Add → Notion or Linear for cloud apps. Sign in to each service in Codex. Your AI Lab key stays on the gateway route.",
+      "apply": "Enable tools",
+      "success": "Tools configured. Restart Codex and start a new chat.",
+      "existing": "Kept the existing image tool. Restart Codex to load search."
+    },
     "discovery": {
       "available": "Unmanaged local MCP servers: {{count}}.",
       "review": "Review and import",
@@ -5071,6 +5091,8 @@
       "workbuddyNote": " (Global edition: ~/.workbuddy-ai/mcp.json)"
     },
     "templateLabels": {
+      "notion": "Notion",
+      "linear": "Linear",
       "sequential-thinking": "Sequential thinking"
     },
     "drawer": {
