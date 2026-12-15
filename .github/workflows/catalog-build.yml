@@ -68,19 +68,20 @@ jobs:
           test "${#debs[@]}" -eq 1
           root=$(mktemp -d)
           dpkg-deb --raw-extract "${debs[0]}" "$root"
-          # Keep the upstream app version. Distinguish the AI Lab revision in dpkg.
-          grep -qx 'Version: 4.0.53' "$root/DEBIAN/control"
-          sed -i 's/^Version: 4\.0\.53$/Version: 4.0.53.3/' "$root/DEBIAN/control"
-          out="release-assets/CC-Switch-4.0.53.3-AI-Lab-$PLATFORM.deb"
+          python3 scripts/ubuntu/package.py "$root"
+          out="release-assets/CC-Switch-4.0.53.4-AI-Lab-$PLATFORM.deb"
           dpkg-deb --root-owner-group -Zxz -z3 --build "$root" "$out"
           test "$(dpkg-deb -f "$out" Package)" = cc-switch
-          test "$(dpkg-deb -f "$out" Version)" = 4.0.53.3
+          test "$(dpkg-deb -f "$out" Version)" = 4.0.53.4
           test "$(dpkg-deb -f "$out" Architecture)" = amd64
           verify=$(mktemp -d)
           dpkg-deb -x "$out" "$verify"
           test -f "$verify/usr/share/applications/cc-switch.desktop"
           python3 scripts/check-ai-lab.py "$verify/usr/bin/cc-switch"
+          python3 scripts/ubuntu/test_effort.py
+          bash scripts/ubuntu/test_package.sh "$out"
           sha256sum "$verify/usr/bin/cc-switch" "$out"
+          (cd release-assets && sha256sum "${out##*/}" >"${out##*/}.sha256")
       - name: Build macOS app and verify ad hoc signature
         if: runner.os == 'macOS'
         shell: bash

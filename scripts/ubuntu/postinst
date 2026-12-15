@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+case "$1" in
+    configure|triggered)
+        # Trigger processing must never block a ChatGPT package upgrade.
+        if ! /usr/bin/python3 -I -B "${DPKG_ROOT:-}/usr/lib/cc-switch-ai-lab/effort.py" sync; then
+            echo "CC Switch AI Lab: automatic picker adaptation skipped. Check cc-switch-effort status." >&2
+        fi
+        ;;
+esac
