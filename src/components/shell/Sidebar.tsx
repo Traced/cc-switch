@@ -1,7 +1,6 @@
 import { useRef, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
-import { getVersion } from "@tauri-apps/api/app";
+import { version as aiLabVersion } from "@/ai-lab.json";
 import {
   ArrowLeft,
   BookOpen,
@@ -743,11 +742,6 @@ function SettingsDirectory({
   const { t } = useTranslation();
   const { hasUpdate } = useUpdate();
   const { data: settings } = useSettingsQuery();
-  const { data: version } = useQuery({
-    queryKey: ["app-version"],
-    queryFn: () => getVersion(),
-    staleTime: Infinity,
-  });
 
   return (
     <>
@@ -800,9 +794,9 @@ function SettingsDirectory({
           />
         ))}
       </div>
-      {!collapsed && version && (
+      {!collapsed && (
         <div className="shrink-0 px-4 pb-4 text-caption text-fg-3">
-          CC Switch v{version}
+          CC Switch v{aiLabVersion}
         </div>
       )}
     </>

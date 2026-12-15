@@ -35,5 +35,6 @@ cc-switch-effort status
 
 ```sh
 python3 -B scripts/ubuntu/test_effort.py
-bash scripts/ubuntu/test_package.sh ./CC-Switch-4.0.53.4-AI-Lab-Linux-amd64.deb
+edition=$(node -p 'require("./src/ai-lab.json").version')
+bash scripts/ubuntu/test_package.sh "./CC-Switch-$edition-AI-Lab-Linux-amd64.deb"
 ```
