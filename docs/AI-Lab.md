@@ -1,4 +1,8 @@
-# CC Switch · AI Lab 4.0.53.3
+# CC Switch · AI Lab
+
+Ubuntu amd64 安装包 4.0.53.4 新增 [GPT-6.3 Astra 原生持续模式自动适配](../scripts/ubuntu/README.md)。首次启用后，随 ChatGPT 的 deb 软件包升级自动检查。
+
+## Windows 和 macOS 4.0.53.3
 
 在 Windows 或 macOS 上把 CC Switch 放在固定位置。使用 Codex 0.177.4 和 AI Lab 直连供应商，API 地址填 `https://ai-lab.yanclex.com/api/v1`，格式选 Responses。只在供应商中填自己的业务 Key。
 

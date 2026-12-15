@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+    state="${DPKG_ROOT:-}/var/lib/cc-switch-ai-lab"
+    rm -f "$state/lock" "$state/enabled" "$state/status.json" "$state/changes.json"
+    rmdir "$state" 2>/dev/null || :
+fi

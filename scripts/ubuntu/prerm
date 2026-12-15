@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$1" = remove ]; then
+    /usr/bin/python3 -I -B "${DPKG_ROOT:-}/usr/lib/cc-switch-ai-lab/effort.py" remove ||
+        echo "CC Switch AI Lab: could not verify the original picker. No forced restore." >&2
+fi
