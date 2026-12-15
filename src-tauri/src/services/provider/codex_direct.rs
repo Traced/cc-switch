@@ -1424,9 +1424,7 @@ pub(crate) fn run_with_edits(
     // Apply defaults to the final effective direct route, in the same guarded
     // write as the provider. Previews and inactive provider edits never opt in.
     let defaults = crate::ai_lab::defaults::Defaults::new(db);
-    if cfg!(any(target_os = "macos", windows, test)) {
-        config_steps.push(&defaults);
-    }
+    config_steps.push(&defaults);
     let config_patch = TomlSteps(config_steps);
 
     let mut changes: Vec<FileChange<'_>> = Vec::new();

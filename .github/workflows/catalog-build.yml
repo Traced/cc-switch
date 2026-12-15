@@ -10,14 +10,15 @@ jobs:
   build:
     if: github.repository == 'Traced/cc-switch'
     name: Build ${{ matrix.platform }}
-    runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        # Ubuntu has a separate package version and release cycle.
-        platform: ${{ fromJSON(github.ref_type == 'tag' && '["macOS-Apple-Silicon","macOS-Intel","Windows-x64"]' || '["Linux-amd64","macOS-Apple-Silicon","macOS-Intel","Windows-x64"]') }}
         include:
+          - platform: Linux-amd64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
           - platform: macOS-Apple-Silicon
             os: macos-15
             target: aarch64-apple-darwin
@@ -33,7 +34,7 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "32"
       CARGO_INCREMENTAL: "0"
       PLATFORM: ${{ matrix.platform }}
-      TARGET: ${{ matrix.target || 'x86_64-unknown-linux-gnu' }}
+      TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -57,10 +58,10 @@ jobs:
           pnpm install --frozen-lockfile
           rustup target add "$TARGET"
           rustc -Vv
-          edition=4.0.53.5
+          edition="$(node -p 'require("./src/ai-lab.json").version')"
+          [[ "$edition" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            edition="${GITHUB_REF_NAME#ai-lab-}"
-            [[ "$edition" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
+            test "$GITHUB_REF_NAME" = "ai-lab-$edition"
           fi
           echo "EDITION=$edition" >> "$GITHUB_ENV"
           mkdir release-assets
@@ -83,10 +84,10 @@ jobs:
           root=$(mktemp -d)
           dpkg-deb --raw-extract "${debs[0]}" "$root"
           python3 scripts/ubuntu/package.py "$root"
-          out="release-assets/CC-Switch-4.0.53.4-AI-Lab-$PLATFORM.deb"
+          out="release-assets/CC-Switch-$EDITION-AI-Lab-$PLATFORM.deb"
           dpkg-deb --root-owner-group -Zxz -z3 --build "$root" "$out"
           test "$(dpkg-deb -f "$out" Package)" = cc-switch
-          test "$(dpkg-deb -f "$out" Version)" = 4.0.53.4
+          test "$(dpkg-deb -f "$out" Version)" = "$EDITION"
           test "$(dpkg-deb -f "$out" Architecture)" = amd64
           verify=$(mktemp -d)
           dpkg-deb -x "$out" "$verify"

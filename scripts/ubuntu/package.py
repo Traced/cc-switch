@@ -1,10 +1,14 @@
 """Add the AI Lab Ubuntu integration to a Tauri Debian staging tree."""
 from hashlib import md5
 from pathlib import Path
+import json
+import re
 import shutil
 import sys
 
-VERSION = "4.0.53.4"
+VERSION = json.loads((Path(__file__).resolve().parents[2] / "src/ai-lab.json").read_text())["version"]
+if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", VERSION):
+    raise ValueError("Invalid AI Lab version")
 
 
 def prepare(root):
