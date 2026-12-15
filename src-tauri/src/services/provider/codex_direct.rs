@@ -1421,6 +1421,12 @@ pub(crate) fn run_with_edits(
         config_steps.push(edits);
     }
     config_steps.push(&config);
+    // Apply defaults to the final effective direct route, in the same guarded
+    // write as the provider. Previews and inactive provider edits never opt in.
+    let defaults = crate::ai_lab::defaults::Defaults::new(db);
+    if cfg!(any(target_os = "macos", windows, test)) {
+        config_steps.push(&defaults);
+    }
     let config_patch = TomlSteps(config_steps);
 
     let mut changes: Vec<FileChange<'_>> = Vec::new();
@@ -1455,6 +1461,9 @@ pub(crate) fn run_with_edits(
     }
 
     let report = write.run(op, &changes, pending);
+    if report.is_ok() {
+        defaults.record_install();
+    }
     // 按磁盘上的实际内容记新启动的 Codex 会读到的目录：失败时可能已经发布了一部分。
     super::codex_client_catalog::observe(store);
     report

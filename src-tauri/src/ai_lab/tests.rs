@@ -131,3 +131,100 @@ fn install_twice_uses_real_mcp_sync_and_preserves_key_and_plugins() {
         assert!(!entries[ID].server.to_string().contains("plk_fixture"));
     }
 }
+
+fn activate(db: &crate::database::Database, text: &str) -> String {
+    use crate::live::patch::toml::TomlDocPatch;
+    let mut doc = text.parse::<toml_edit::DocumentMut>().unwrap();
+    let defaults = defaults::Defaults::new(db);
+    defaults
+        .apply_to(Path::new("config.toml"), &mut doc)
+        .unwrap();
+    defaults.record_install();
+    let next = doc.to_string();
+    toml::from_str::<toml::Table>(&next).unwrap();
+    next
+}
+
+#[test]
+fn ai_lab_first_activation_and_provider_switch_are_scoped() {
+    let db = crate::database::Database::memory().unwrap();
+    let fresh = fixture().replace("web_search='cached'\n", "");
+    let full = activate(&db, &fresh);
+    let doc: toml::Value = toml::from_str(&full).unwrap();
+    assert_eq!(doc["web_search"].as_str(), Some("live"));
+    assert_eq!(
+        doc["features"]["standalone_web_search"].as_bool(),
+        Some(true)
+    );
+    assert_eq!(doc["features"]["other"].as_bool(), Some(true));
+    assert_eq!(
+        doc["model_providers"]["custom"]["supports_standalone_web_search"].as_bool(),
+        Some(true)
+    );
+    assert_eq!(doc["mcp_servers"][ID]["args"][0].as_str(), Some(ARG));
+    assert!(doc["mcp_servers"][ID].get("type").is_none());
+    assert_eq!(
+        doc["mcp_servers"]["node_repl"]["command"].as_str(),
+        Some("existing")
+    );
+    assert!(!db.get_all_mcp_servers().unwrap()[ID]
+        .server
+        .to_string()
+        .contains("plk_"));
+    assert_eq!(activate(&db, &full), full);
+    let away = activate(&db, &full.replace(BASE, "https://elsewhere.invalid"));
+    let doc: toml::Value = toml::from_str(&away).unwrap();
+    assert!(doc.get("web_search").is_none());
+    assert!(doc["features"].get("standalone_web_search").is_none());
+    let back = activate(&db, &away.replace("https://elsewhere.invalid", BASE));
+    assert_eq!(
+        toml::from_str::<toml::Value>(&back).unwrap()["web_search"].as_str(),
+        Some("live")
+    );
+}
+
+#[test]
+fn ai_lab_defaults_honor_search_settings_and_disabled_or_deleted_tools() {
+    for mode in ["cached", "disabled"] {
+        let db = crate::database::Database::memory().unwrap();
+        let s = activate(&db, &fixture().replace("cached", mode));
+        let doc: toml::Value = toml::from_str(&s).unwrap();
+        assert_eq!(doc["web_search"].as_str(), Some(mode));
+        assert_eq!(doc["mcp_servers"][ID]["args"][0].as_str(), Some(ARG));
+        db.update_mcp_server_app_enabled(ID, &crate::AppType::Codex, false)
+            .unwrap();
+        assert_eq!(activate(&db, &fixture()), fixture());
+        db.delete_mcp_server(ID).unwrap();
+        assert_eq!(activate(&db, &fixture()), fixture());
+    }
+    for suffix in [
+        "\n[tools.web_search]\ncontext_size='low'\n",
+        "\n[features]\nstandalone_web_search=false\n",
+    ] {
+        let db = crate::database::Database::memory().unwrap();
+        let s = fixture()
+            .replace("web_search='cached'\n", "")
+            .replace("[features]\nother=true\n", "")
+            + suffix;
+        let doc: toml::Value = toml::from_str(&activate(&db, &s)).unwrap();
+        assert!(doc.get("web_search").is_none());
+        assert!(doc["mcp_servers"].get(ID).is_some());
+    }
+}
+
+#[test]
+fn ai_lab_defaults_skip_ineligible_or_unmanaged_configurations() {
+    for text in [
+        fixture().replace(BASE, "https://other.invalid"),
+        fixture().replace("plk_fixture", "not-a-business-key"),
+        fixture().replace("responses", "chat"),
+        fixture().replace("wire_api=", "requires_openai_auth=true\nwire_api="),
+        fixture().replace("wire_api=", "env_key='SOME_VAR'\nwire_api="),
+        format!("profile='other'\n{}", fixture()),
+        fixture() + &format!("[mcp_servers.{ID}]\ncommand='keep-me'\n"),
+    ] {
+        let db = crate::database::Database::memory().unwrap();
+        assert_eq!(activate(&db, &text), text);
+        assert!(db.get_all_mcp_servers().unwrap().is_empty());
+    }
+}

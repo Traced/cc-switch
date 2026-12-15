@@ -5,6 +5,7 @@ use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+pub(crate) mod defaults;
 mod images;
 pub(crate) mod setup;
 #[cfg(test)]
@@ -29,6 +30,10 @@ struct Active {
 fn read_active(home: &Path) -> Result<Active> {
     let text = std::fs::read_to_string(home.join("config.toml")).map_err(|_| NOT_ACTIVE)?;
     let cfg: toml::Value = toml::from_str(&text).map_err(|_| NOT_ACTIVE)?;
+    from_config(home, &cfg)
+}
+
+fn from_config(home: &Path, cfg: &toml::Value) -> Result<Active> {
     let id = cfg
         .get("model_provider")
         .and_then(|v| v.as_str())

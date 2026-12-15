@@ -77,6 +77,19 @@ pub(super) fn configure(text: &str, mode: &str) -> Result<String, AppError> {
     Ok(after)
 }
 
+pub(super) fn tool_server(exe: &std::path::Path) -> McpServer {
+    McpServer {
+        id: ID.into(),
+        name: "AI Lab · Codex".into(),
+        apps: McpApps::only(&AppType::Codex),
+        server: json!({"type":"stdio","command":exe,"args":[ARG],"startup_timeout_sec":20,"tool_timeout_sec":660}),
+        description: Some("AI Lab · Web search & image tools".into()),
+        tags: vec!["AI Lab".into(), "Codex".into()],
+        homepage: None,
+        docs: None,
+    }
+}
+
 pub(crate) fn enable(state: &AppState, mode: &str) -> Result<bool, AppError> {
     let home = crate::codex_config::get_codex_config_dir();
     let active = read_active(&home).map_err(AppError::Config)?;
@@ -124,16 +137,7 @@ pub(crate) fn enable(state: &AppState, mode: &str) -> Result<bool, AppError> {
             return Err(conflict());
         }
     }
-    let server = McpServer {
-        id: ID.into(),
-        name: "AI Lab · Codex".into(),
-        apps: McpApps::only(&AppType::Codex),
-        server: json!({"type":"stdio","command":exe,"args":[ARG],"startup_timeout_sec":20,"tool_timeout_sec":660}),
-        description: Some("AI Lab · Web search & image tools".into()),
-        tags: vec!["AI Lab".into(), "Codex".into()],
-        homepage: None,
-        docs: None,
-    };
+    let server = tool_server(&exe);
     if read()? != before {
         return Err(conflict());
     }

@@ -347,6 +347,74 @@ mod tests {
         })
     }
 
+    #[test]
+    #[serial]
+    fn ai_lab_direct_add_edit_switch_and_disable() {
+        with_test_home(|state, _| {
+            let provider = |id: &str, base: &str| {
+                Provider::with_id(
+                    id.into(),
+                    id.into(),
+                    json!({
+                        "auth": {"OPENAI_API_KEY":"plk_fixture"},
+                        "config":format!("model='gpt-6.3-astra'\nmodel_provider='custom'\n[model_providers.custom]\nname='custom'\nbase_url='{base}'\nwire_api='responses'\n")
+                    }),
+                    None,
+                )
+            };
+            let app = AppType::Codex;
+            let route = provider("ai-lab", crate::ai_lab::BASE);
+            let read = || -> toml::Value {
+                toml::from_str(
+                    &fs::read_to_string(crate::codex_config::get_codex_config_path()).unwrap(),
+                )
+                .unwrap()
+            };
+            ProviderService::add(state, app.clone(), route.clone(), false).unwrap();
+            let first = read();
+            assert_eq!(first["web_search"].as_str(), Some("live"));
+            assert_eq!(
+                first["mcp_servers"]["ai_lab_tools"]["args"][0].as_str(),
+                Some("--ai-lab-tools")
+            );
+            assert!(
+                state.db.get_all_mcp_servers().unwrap()["ai_lab_tools"]
+                    .apps
+                    .codex
+            );
+            ProviderService::add(
+                state,
+                app.clone(),
+                provider("other", "https://other.invalid/v1"),
+                false,
+            )
+            .unwrap();
+            ProviderService::switch(state, app.clone(), "other").unwrap();
+            assert_ne!(
+                read().get("web_search").and_then(toml::Value::as_str),
+                Some("live")
+            );
+            ProviderService::update(state, app.clone(), None, route.clone()).unwrap();
+            assert_ne!(
+                read().get("web_search").and_then(toml::Value::as_str),
+                Some("live")
+            );
+            ProviderService::switch(state, app.clone(), "ai-lab").unwrap();
+            assert_eq!(read()["web_search"].as_str(), Some("live"));
+            McpService::toggle_app(state, "ai_lab_tools", app.clone(), false).unwrap();
+            ProviderService::update(state, app, None, route).unwrap();
+            assert!(
+                !state.db.get_all_mcp_servers().unwrap()["ai_lab_tools"]
+                    .apps
+                    .codex
+            );
+            assert!(read()
+                .get("mcp_servers")
+                .and_then(|m| m.get("ai_lab_tools"))
+                .is_none());
+        });
+    }
+
     fn break_stored_settings(state: &AppState, app: &str, id: &str) -> String {
         let conn = state.db.conn.lock().unwrap();
         conn.execute(
