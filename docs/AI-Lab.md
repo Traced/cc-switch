@@ -2,13 +2,14 @@
 
 Ubuntu amd64 安装包 4.0.53.4 新增 [GPT-6.3 Astra 原生持续模式自动适配](../scripts/ubuntu/README.md)。首次启用后，随 ChatGPT 的 deb 软件包升级自动检查。
 
-## Windows 和 macOS 4.0.53.3
+## Windows 和 macOS 4.0.53.5
 
-在 Windows 或 macOS 上把 CC Switch 放在固定位置。使用 Codex 0.177.4 和 AI Lab 直连供应商，API 地址填 `https://ai-lab.yanclex.com/api/v1`，格式选 Responses。只在供应商中填自己的业务 Key。
+1. 从 [GitHub Release](https://github.com/Traced/cc-switch/releases/tag/ai-lab-4.0.53.5) 下载对应的压缩包并解压。Windows 把程序放在固定目录，macOS 把 CC Switch.app 移到“应用程序”。工具会使用这个位置启动。
+2. 在 CC Switch 的 **Codex** 中添加并选用 AI Lab 直连供应商。地址填 `https://ai-lab.yanclex.com/api/v1`，格式选 Responses，填写自己的业务 Key 并选择可用模型。升级前已选中该供应商的用户，重新保存一次当前供应商。
+3. 保存生效后，CC Switch 自动登记生图工具。未设置过搜索偏好时默认开启原生实时搜索，保留已有的缓存搜索、禁用或限制设置。等当前任务结束后重启 ChatGPT 客户端，在 Codex 中新建会话即可使用。实际权限和用量取决于业务 Key。
+4. 如需手动调整，打开 **MCP → AI Lab**。MCP 是客户端连接本地工具的协议。在这里可以修改搜索偏好，或在移动程序后重新登记工具。主动关闭或删除工具后，切换回来不会自动重开。
 
-1. 选择已保存的 AI Lab 供应商，打开 **MCP → AI Lab**。
-2. 选择保留当前搜索偏好、实时联网、仅缓存或关闭搜索，再点 **启用工具**。这是 Codex 全局搜索偏好。默认保留当前偏好。切换模式前请留意其他供应商也可能使用这个偏好。
-3. 等当前工作结束后重启 Codex，新建会话。先问「搜索 IANA 的 Example Domains，给出来源链接」。检查原生搜索记录和链接，再试文生图。
+自动配置只适用于当前生效的 AI Lab 直连供应商。其他供应商、官方账号登录和代理接管不自动启用。切换到其他直连供应商时，AI Lab 工具不提供服务，CC Switch 只清理自己添加且未被改动的搜索默认值。手动设置的搜索偏好对 Codex 全局生效。
 
 本版本在供应商表声明 `supports_standalone_web_search`，在 Codex 的功能设置启用 `standalone_web_search`。网关必须提供 `POST /alpha/search`。新版客户端负责展示原生搜索过程。网关把网页查询交给 Responses 的 web_search 工具，每次单独计量。仅支持文本网页查询和基于 URL 的网页操作。图片搜索、PDF 截图以及临时结果编号等未支持的操作会明确报错。读取已有搜索时，用 `get_search_result` 和返回的原搜索编号。
 

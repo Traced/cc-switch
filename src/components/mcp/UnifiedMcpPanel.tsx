@@ -1356,7 +1356,9 @@ const UnifiedMcpPanel: React.FC<UnifiedMcpPanelProps> = ({
             disabled={writePending}
             onClick={() => void enableAiLab()}
           >
-            {t("mcpPage.aiLab.apply")}
+            {serversMap?.ai_lab_tools?.apps.codex
+              ? t("common.save")
+              : t("mcpPage.aiLab.apply")}
           </Button>
         </div>
       </V7Dialog>

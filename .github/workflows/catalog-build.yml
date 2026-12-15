@@ -2,29 +2,30 @@ name: Catalog desktop builds
 on:
   push:
     branches: [codex/desktop-release]
+    tags: ['ai-lab-4.*']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     if: github.repository == 'Traced/cc-switch'
     name: Build ${{ matrix.platform }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # Ubuntu has a separate package version and release cycle.
+        platform: ${{ fromJSON(github.ref_type == 'tag' && '["macOS-Apple-Silicon","macOS-Intel","Windows-x64"]' || '["Linux-amd64","macOS-Apple-Silicon","macOS-Intel","Windows-x64"]') }}
         include:
-          - os: ubuntu-24.04
-            platform: Linux-amd64
-            target: x86_64-unknown-linux-gnu
-          - os: macos-15
-            platform: macOS-Apple-Silicon
+          - platform: macOS-Apple-Silicon
+            os: macos-15
             target: aarch64-apple-darwin
-          - os: macos-15
-            platform: macOS-Intel
+          - platform: macOS-Intel
+            os: macos-15
             target: x86_64-apple-darwin
-          - os: windows-2022
-            platform: Windows-x64
+          - platform: Windows-x64
+            os: windows-2022
             target: x86_64-pc-windows-msvc
     env:
       CARGO_PROFILE_RELEASE_LTO: "false"
@@ -32,7 +33,7 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "32"
       CARGO_INCREMENTAL: "0"
       PLATFORM: ${{ matrix.platform }}
-      TARGET: ${{ matrix.target }}
+      TARGET: ${{ matrix.target || 'x86_64-unknown-linux-gnu' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -56,8 +57,21 @@ jobs:
           pnpm install --frozen-lockfile
           rustup target add "$TARGET"
           rustc -Vv
+          edition=4.0.53.5
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            edition="${GITHUB_REF_NAME#ai-lab-}"
+            [[ "$edition" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
+          fi
+          echo "EDITION=$edition" >> "$GITHUB_ENV"
           mkdir release-assets
           echo '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/catalog-bundle.json
+      - name: Test AI Lab controls
+        if: matrix.platform == 'macOS-Apple-Silicon'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm typecheck
+          pnpm exec vitest run tests/components/UnifiedMcpPanel.test.tsx
       - name: Package and test Ubuntu amd64
         if: runner.os == 'Linux'
         shell: bash
@@ -97,7 +111,12 @@ jobs:
           arch=x86_64
           if [ "$TARGET" = "aarch64-apple-darwin" ]; then arch=arm64; fi
           lipo "$app/Contents/MacOS/cc-switch" -verify_arch "$arch"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/CC-Switch-4.0.53.3-AI-Lab-$PLATFORM.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/CC-Switch-$EDITION-AI-Lab-$PLATFORM.zip"
+      - name: Verify provider defaults and opt-outs
+        if: matrix.platform == 'macOS-Apple-Silicon'
+        working-directory: src-tauri
+        shell: bash
+        run: cargo test --lib --locked --release --target "$TARGET" --features tauri/custom-protocol ai_lab -- --test-threads=1
       - name: Build Windows app
         if: runner.os == 'Windows'
         shell: pwsh
@@ -108,7 +127,7 @@ jobs:
           if (!(Test-Path $exe)) { throw 'Missing executable' }
           python scripts/check-ai-lab.py $exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-4.0.53.3-AI-Lab-$env:PLATFORM.zip"
+          Compress-Archive -Path $exe -DestinationPath "release-assets/CC-Switch-${env:EDITION}-AI-Lab-$env:PLATFORM.zip"
       - name: Verify archives
         if: runner.os != 'Linux'
         shell: bash
@@ -117,10 +136,10 @@ jobs:
           for asset in release-assets/*.zip; do
             if [ "$RUNNER_OS" = macOS ]; then
               unzip -tq "$asset"
-              shasum -a 256 "$asset"
+              (cd release-assets && shasum -a 256 "${asset##*/}" > "${asset##*/}.sha256")
             else
               python -m zipfile -t "$asset"
-              sha256sum "$asset"
+              (cd release-assets && sha256sum "${asset##*/}" > "${asset##*/}.sha256")
             fi
           done
       - uses: actions/upload-artifact@v7

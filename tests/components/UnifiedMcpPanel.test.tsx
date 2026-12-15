@@ -192,7 +192,24 @@ describe("UnifiedMcpPanel", () => {
     mocks.toastSuccess.mockReset();
   });
 
-  it("activates AI Lab only after an explicit Codex search choice", async () => {
+  it("offers Save for a registered AI Lab tool without enabling it twice", async () => {
+    mocks.serversMap = {
+      ai_lab_tools: makeServer("ai_lab_tools", { apps: { codex: true } }),
+    };
+    const enable = vi.spyOn(mcpApi, "enableAiLabTools");
+    try {
+      renderPanel();
+      await userEvent.click(screen.getByRole("button", { name: "AI Lab" }));
+      expect(
+        screen.getByRole("button", { name: "common.save" }),
+      ).toBeInTheDocument();
+      expect(enable).not.toHaveBeenCalled();
+    } finally {
+      enable.mockRestore();
+    }
+  });
+
+  it("allows manual AI Lab enrollment with a chosen search mode", async () => {
     const enable = vi.spyOn(mcpApi, "enableAiLabTools").mockResolvedValue(true);
     try {
       renderPanel();
