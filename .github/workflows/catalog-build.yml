@@ -20,7 +20,7 @@ jobs:
             os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
           - platform: macOS-Apple-Silicon
-            os: macos-14
+            os: macos-15
             target: aarch64-apple-darwin
           - platform: Windows-x64
             os: windows-2022
