@@ -2086,7 +2086,12 @@
       "onlySelected": "Somente selecionados",
       "notInProvider": "Fora da lista do provedor",
       "fromProvider": "Do provedor",
-      "apply": "Aplicar"
+      "apply": "Aplicar",
+      "syncCodex": "Sync Codex catalog",
+      "syncCodexHint": "Apply updates capabilities such as reasoning levels, context windows and speed tiers for checked models. Display names and tool modes are preserved. Options such as Fast also depend on the client and sign-in method.",
+      "externalCatalog": "This provider uses a custom catalog. Switch and save to use the synced catalog in Codex. The original file will be kept.",
+      "applyAndSwitch": "Apply and switch catalog",
+      "invalidConfig": "Unable to check the catalog. Check config.toml first."
     },
     "fetchModelsFailed": "Falha ao buscar modelos",
     "fetchModelsEmpty": "Nenhum modelo encontrado",
@@ -2351,7 +2356,9 @@
     "inactiveFieldCopied": "Copiado",
     "upstreamFormatCopilotRouteHint": "Todos os modos exigem roteamento, que injeta as credenciais da conta Copilot. Um protocolo escolhido explicitamente falha em modelos que não o suportam.",
     "maxOutputTokensWarning": "Não exceda o limite real de saída do modelo ou gateway, ou as solicitações retornarão 400.",
-    "routeOnlySettingsHint": "As configurações abaixo só se aplicam nos modos de roteamento e Agregação."
+    "routeOnlySettingsHint": "As configurações abaixo só se aplicam nos modos de roteamento e Agregação.",
+    "catalogPersistentLabel": "Persistent",
+    "catalogPersistentHint": "Show Persistent Mode (∞) for this model in Codex without changing the default reasoning level. Enable only if both the client and upstream support it. Restart Codex after changing this setting."
   },
   "geminiConfig": {
     "envFile": "Variáveis de Ambiente (.env)",
@@ -3045,7 +3052,20 @@
       },
       "context7": {
         "description": "Ferramenta de pesquisa de documentação Context7 fornecendo os docs de biblioteca e exemplos de código mais recentes, com limites maiores quando configurada com uma chave"
-      }
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Connect to the official Linear MCP server. Sign in separately in Codex."
+      },
+      "notion": {
+        "name": "Notion",
+        "description": "Connect to the official Notion MCP server. Sign in separately in Codex."
+      },
+      "title": "Select MCP Type",
+      "enable": "Enable",
+      "enabled": "Enabled",
+      "installed": "Installed",
+      "docs": "Docs"
     }
   },
   "prompts": {
@@ -4624,7 +4644,9 @@
       "workbuddyNote": " (edição Global: ~/.workbuddy-ai/mcp.json)"
     },
     "templateLabels": {
-      "sequential-thinking": "Raciocínio sequencial"
+      "sequential-thinking": "Raciocínio sequencial",
+      "notion": "Notion",
+      "linear": "Linear"
     },
     "drawer": {
       "addTitle": "Adicionar MCP",
@@ -4726,7 +4748,19 @@
       "authIgnoredTitle": "{{apps}} ignora alguns campos de autenticação",
       "authIgnoredBody": "{{fields}} não serão usados lá; todo o resto ainda é gravado. Se o servidor exigir autenticação, faça login no aplicativo ou adicione cabeçalhos estáticos."
     },
-    "resync": "Regravar a configuração de todos os aplicativos a partir destas chaves"
+    "resync": "Regravar a configuração de todos os aplicativos a partir destas chaves",
+    "aiLab": {
+      "summary": "Use the current AI Lab business key for native Codex web search and image generation. Each search or image uses a separate gateway request. Keep CC Switch in its installed location.",
+      "mode": "Web search · global Codex setting",
+      "keep": "Keep current mode",
+      "live": "Live web",
+      "cached": "Cached only",
+      "disabled": "Off",
+      "apps": "Use Add → Notion or Linear for cloud apps. Sign in to each service in Codex. Your AI Lab key stays on the gateway route.",
+      "apply": "Enable tools",
+      "success": "Tools configured. Restart Codex and start a new chat.",
+      "existing": "Kept the existing image tool. Restart Codex to load search."
+    }
   },
   "skillsPage": {
     "noun": "Habilidades",
