@@ -59,7 +59,7 @@ jobs:
           rustup target add "$TARGET"
           rustc -Vv
           edition="$(node -p 'require("./src/ai-lab.json").version')"
-          [[ "$edition" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
+          [[ "$edition" =~ ^[0-9]+(\.[0-9]+){2}$ ]]
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "ai-lab-$edition"
           fi
