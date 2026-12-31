@@ -3129,9 +3129,12 @@ fn apply_codex_per_model_tiers(
             .get_mut("supported_reasoning_levels")
             .and_then(Value::as_array_mut)
         {
-            if !persistent {
+            // Keep the official Persistent entry when a row inherits the
+            // official levels. An explicit row override replaces ordinary
+            // levels, so only that case removes Persistent unless requested.
+            if !native || (spec.reasoning_levels.is_some() && !persistent) {
                 levels.retain(|level| level["effort"] != "persistent");
-            } else if !levels.iter().any(|level| level["effort"] == "persistent") {
+            } else if persistent && !levels.iter().any(|level| level["effort"] == "persistent") {
                 levels.push(json!({
                     "effort": "persistent", "description": "Keep working on long-running tasks"
                 }));
