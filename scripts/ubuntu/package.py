@@ -7,7 +7,7 @@ import shutil
 import sys
 
 VERSION = json.loads((Path(__file__).resolve().parents[2] / "src/ai-lab.json").read_text())["version"]
-if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", VERSION):
+if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", VERSION):
     raise ValueError("Invalid AI Lab version")
 
 
@@ -15,7 +15,7 @@ def prepare(root):
     deb = root / "DEBIAN"
     control = (deb / "control").read_text().splitlines()
     if ("Package: cc-switch" not in control or "Architecture: amd64" not in control
-            or not {"Version: 4.0.53", "Version: 4.0.53.3"}.intersection(control)):
+            or f"Version: {VERSION}" not in control):
         raise ValueError("Unexpected CC Switch input package")
     if any((deb / name).exists() for name in ("postinst", "prerm", "postrm", "triggers")):
         raise ValueError("Existing maintainer hooks need to be merged first")
