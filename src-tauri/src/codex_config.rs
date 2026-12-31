@@ -4115,7 +4115,12 @@ pub(crate) fn resolve_cc_switch_catalog_path(
 
 // Compare ordinary effort IDs, not descriptions. Enabling Persistent alone
 // must not turn the model's inherited depths or default into sticky overrides.
-fn restore_codex_reasoning_levels(entry: &Value, baseline: &Value, restored: &mut Value) {
+fn restore_codex_reasoning_levels(
+    entry: &Value,
+    baseline: &Value,
+    restored: &mut Value,
+    keep_persistent: bool,
+) {
     fn depths(row: &Value) -> Vec<&str> {
         row.get("supported_reasoning_levels")
             .and_then(Value::as_array)
@@ -4136,7 +4141,7 @@ fn restore_codex_reasoning_levels(entry: &Value, baseline: &Value, restored: &mu
     } else {
         levels.clear();
     }
-    if codex_has_persistent_mode(entry) {
+    if keep_persistent && codex_has_persistent_mode(entry) {
         levels.push("persistent");
     }
     if !levels.is_empty() {
@@ -4251,7 +4256,14 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
                         .get("additional_speed_tiers")
                         .and_then(Value::as_array)
                         .is_some_and(|tiers| !tiers.is_empty());
-                restore_codex_reasoning_levels(entry, found, &mut restored);
+                // Persistent is an inherited official capability. Keep it in
+                // the user catalog only when the row also carries an explicit
+                // default override, which is the only provenance available in
+                // the generated Codex catalog. Otherwise it would turn every
+                // official mirror into a sticky user override on recovery.
+                let keep_persistent =
+                    entry.get("default_reasoning_level") != found.get("default_reasoning_level");
+                restore_codex_reasoning_levels(entry, found, &mut restored, keep_persistent);
                 if let Some(lite) = entry.get("cc_switch_lite").and_then(Value::as_bool) {
                     restored["lite"] = json!(lite);
                 }
@@ -4321,6 +4333,7 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
                 entry,
                 &load_codex_native_responses_template(),
                 &mut restored,
+                true,
             );
         }
         entries.push(restored);
