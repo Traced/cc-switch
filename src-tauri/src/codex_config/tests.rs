@@ -4766,7 +4766,10 @@ fn synchronized_catalog_round_trips_native_capabilities_without_an_official_cach
         assert_eq!(entry["context_window"], 272000);
         assert_eq!(entry["max_context_window"], 872000);
         assert_eq!(entry["use_responses_lite"], true);
-        assert_eq!(entry["additional_speed_tiers"], json!(["fast", "ultrafast"]));
+        assert_eq!(
+            entry["additional_speed_tiers"],
+            json!(["fast", "ultrafast"])
+        );
         assert_eq!(entry["service_tiers"][0]["id"], "priority");
         assert_eq!(entry["input_modalities"], json!(["text", "image", "audio"]));
         let recovered =
@@ -4774,9 +4777,14 @@ fn synchronized_catalog_round_trips_native_capabilities_without_an_official_cach
                 .unwrap();
         let restored = catalog_for(recovered["models"].clone(), "", profile);
         for field in [
-            "max_context_window", "context_window", "default_reasoning_level",
-            "supported_reasoning_levels", "service_tiers", "additional_speed_tiers",
-            "use_responses_lite", "input_modalities",
+            "max_context_window",
+            "context_window",
+            "default_reasoning_level",
+            "supported_reasoning_levels",
+            "service_tiers",
+            "additional_speed_tiers",
+            "use_responses_lite",
+            "input_modalities",
         ] {
             assert_eq!(entry[field], restored[0][field], "{field}");
         }

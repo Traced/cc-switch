@@ -134,7 +134,11 @@ fn models_from_response(
     } else {
         catalog_model_ids(resp.models, api_format == Some("google-generative-ai"))
             .into_iter()
-            .map(|id| FetchedModel { id, owned_by: None, codex: None })
+            .map(|id| FetchedModel {
+                id,
+                owned_by: None,
+                codex: None,
+            })
             .collect()
     };
     models.sort_by(|a, b| a.id.cmp(&b.id));
