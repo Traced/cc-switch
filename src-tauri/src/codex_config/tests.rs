@@ -813,6 +813,7 @@ fn proxy_chat_catalog_entries_carry_reasoning_summaries_flag() {
         default_reasoning_level: None,
         fast: None,
         lite: None,
+        native_catalog: None,
         tool_mode: None,
     }];
     let catalog = codex_model_catalog_from_specs(
@@ -1424,6 +1425,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
         CodexCatalogModelSpec {
@@ -1437,6 +1439,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
         CodexCatalogModelSpec {
@@ -1450,6 +1453,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
         CodexCatalogModelSpec {
@@ -1463,6 +1467,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
         CodexCatalogModelSpec {
@@ -1476,6 +1481,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
         CodexCatalogModelSpec {
@@ -1489,6 +1495,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             default_reasoning_level: None,
             fast: None,
             lite: None,
+            native_catalog: None,
             tool_mode: None,
         },
     ];
@@ -1542,6 +1549,7 @@ fn catalog_keeps_declared_audio_input_but_never_infers_it() {
         default_reasoning_level: None,
         fast: None,
         lite: None,
+        native_catalog: None,
         tool_mode: None,
     };
     let specs = vec![
@@ -1898,6 +1906,7 @@ fn proxy_catalog_profiles_keep_apply_patch_and_disable_original_image_detail() {
         default_reasoning_level: None,
         fast: None,
         lite: None,
+        native_catalog: None,
         tool_mode: None,
     }];
     let mut proxy_template = template.clone();

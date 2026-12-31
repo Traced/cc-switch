@@ -478,6 +478,7 @@ mod tests {
                         Ok(vec![FetchedModel {
                             id: "gpt-5".to_string(),
                             owned_by: Some("openai".to_string()),
+                            codex: None,
                         }])
                     }
                 }

@@ -115,6 +115,8 @@ mod tests {
         parse(ModelsResponse {
             data: None,
             models: Some(models),
+            has_more: None,
+            last_id: None,
         })
     }
     #[test]
