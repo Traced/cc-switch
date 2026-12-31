@@ -235,18 +235,18 @@ function FetchedModelPickerBody({
     retry: false,
   });
   const activeSyncState = metadataSource ? syncState : undefined;
-  const catalogSource = normalizeModelCatalogSource(
+  const metadataCatalogSource = normalizeModelCatalogSource(
     activeSyncState?.config.source,
   );
   const catalogEnabled = activeSyncState !== undefined;
 
   const { data: modelsDev } = useQuery({
     ...modelsDevQueryOptions,
-    enabled: catalogEnabled && catalogSource === "models.dev",
+    enabled: catalogEnabled && metadataCatalogSource === "models.dev",
   });
   const { data: modelInfoDev } = useQuery({
     ...modelInfoDevQueryOptions,
-    enabled: catalogEnabled && catalogSource === "modelinfo.dev",
+    enabled: catalogEnabled && metadataCatalogSource === "modelinfo.dev",
   });
   const baseUrl = metadataSource?.baseUrl;
   const presets = metadataSource?.presets;
@@ -279,11 +279,11 @@ function FetchedModelPickerBody({
         baseUrl,
         presets: presetSources,
         modelsDev:
-          catalogEnabled && catalogSource === "models.dev"
+          catalogEnabled && metadataCatalogSource === "models.dev"
             ? modelsDev
             : undefined,
         modelInfoDev:
-          catalogEnabled && catalogSource === "modelinfo.dev"
+          catalogEnabled && metadataCatalogSource === "modelinfo.dev"
             ? modelInfoDev
             : undefined,
       });
@@ -306,7 +306,7 @@ function FetchedModelPickerBody({
     baseUrl,
     models,
     catalogEnabled,
-    catalogSource,
+    metadataCatalogSource,
     modelInfoDev,
     modelsDev,
     presets,
