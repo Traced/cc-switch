@@ -3129,10 +3129,10 @@ fn apply_codex_per_model_tiers(
             .get_mut("supported_reasoning_levels")
             .and_then(Value::as_array_mut)
         {
-            // Keep the official Persistent entry when a row inherits the
-            // official levels. An explicit row override replaces ordinary
-            // levels, so only that case removes Persistent unless requested.
-            if !native || (spec.reasoning_levels.is_some() && !persistent) {
+            // Native Responses keeps the official Persistent entry even when
+            // ordinary reasoning levels are overridden. Converted profiles do
+            // not understand this mode and must omit it.
+            if !native {
                 levels.retain(|level| level["effort"] != "persistent");
             } else if persistent && !levels.iter().any(|level| level["effort"] == "persistent") {
                 levels.push(json!({
