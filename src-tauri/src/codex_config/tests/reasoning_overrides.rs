@@ -118,7 +118,7 @@ fn persistent_survives_official_mirroring_and_stack_prefixing() {
                 .as_array()
                 .unwrap()
                 .len(),
-            2
+            3
         );
     });
 }
